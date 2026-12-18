@@ -1,0 +1,240 @@
+/* BALLAST stage: a harbor duel on a tilting deck. DOM cards keep values,
+   suits, costs and weight pips crisp at contact-sheet size. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: #04121e; color: #eaf4f8;
+  font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
+  display: flex; align-items: center; justify-content: center; min-height: 100vh;
+}
+#stage {
+  position: relative; width: 1280px; height: 720px; overflow: hidden;
+  background: linear-gradient(180deg, #0a2e44 0%, #07263b 46%, #051c2e 100%);
+  border: 3px solid #14405e; border-radius: 10px;
+}
+#sea-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 700px 220px at 50% -60px, rgba(255, 190, 110, 0.20), transparent 70%),
+    radial-gradient(ellipse 500px 300px at 12% 100%, rgba(30, 110, 150, 0.25), transparent 70%),
+    radial-gradient(ellipse 500px 300px at 88% 100%, rgba(30, 110, 150, 0.25), transparent 70%);
+}
+
+/* ---------- top bar: dilemma + tilt gauge ---------- */
+#topbar {
+  position: absolute; top: 0; left: 0; right: 0; height: 92px;
+  display: flex; align-items: flex-start; justify-content: space-between;
+  padding: 10px 18px 0; z-index: 5;
+}
+#dilemma {
+  font-size: 25px; font-weight: 900; letter-spacing: 0.6px; max-width: 560px;
+  color: #ffe9b8; text-shadow: 0 2px 0 #5a3c00, 0 4px 10px rgba(0,0,0,0.5); line-height: 1.15;
+}
+#gauge-wrap { width: 340px; text-align: center; }
+#gauge-label { font-size: 15px; font-weight: 800; letter-spacing: 1.5px; color: #bfe3f2; }
+#gauge-value { font-size: 22px; color: #fff; }
+#gauge {
+  position: relative; height: 22px; margin-top: 4px; border: 2px solid #d8ecf5;
+  border-radius: 11px; overflow: hidden; background: #123a52;
+}
+#gauge-zones {
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg,
+    #c0392b 0%, #c0392b 15%, #e67e22 15%, #e67e22 30%, #27ae60 30%, #27ae60 70%,
+    #e67e22 70%, #e67e22 85%, #c0392b 85%, #c0392b 100%);
+  opacity: 0.85;
+}
+#gauge-needle {
+  position: absolute; top: -2px; width: 8px; height: 26px; background: #fff;
+  border: 2px solid #04121e; border-radius: 4px; left: 50%; transform: translateX(-50%);
+  transition: left 0.45s ease;
+}
+#gauge-note { font-size: 14px; font-weight: 700; color: #ffd97a; margin-top: 3px; letter-spacing: 0.5px; }
+#harbor-chip {
+  font-size: 20px; font-weight: 900; color: #bfe3f2; letter-spacing: 1px;
+  border: 2px solid #2a6a8f; border-radius: 8px; padding: 6px 12px; background: rgba(6, 32, 50, 0.7);
+}
+
+/* ---------- rival zone ---------- */
+#rival-zone {
+  position: absolute; top: 96px; left: 0; right: 0; height: 172px;
+  display: flex; justify-content: space-between; padding: 0 18px; z-index: 4;
+}
+#rival-captain { width: 210px; text-align: center; }
+.captain-portrait { width: 104px; height: 104px; margin: 0 auto; }
+.captain-name { font-size: 17px; font-weight: 900; color: #ffe9b8; margin-top: 2px; }
+.captain-style { font-size: 13px; font-weight: 700; color: #9fd0e8; letter-spacing: 1px; }
+.captain-banter { font-size: 12.5px; font-style: italic; color: #cfe8f4; margin-top: 3px; line-height: 1.25; }
+#rival-lanes { display: flex; gap: 14px; align-items: flex-start; }
+.lane-label { font-size: 12px; font-weight: 800; letter-spacing: 1.2px; color: #9fd0e8; text-align: center; margin-bottom: 3px; }
+.mini-lane {
+  width: 252px; height: 128px; border: 2px dashed rgba(160, 210, 235, 0.45); border-radius: 10px;
+  display: flex; gap: 6px; padding: 6px; background: rgba(8, 40, 62, 0.55);
+}
+#rival-right { width: 300px; text-align: right; }
+.hull-label { font-size: 13px; font-weight: 800; letter-spacing: 1.5px; color: #9fd0e8; }
+#rival-hull { font-size: 64px; font-weight: 900; line-height: 0.95; color: #ff8a7a; text-shadow: 0 3px 0 rgba(0,0,0,0.45); }
+#player-hull { font-size: 64px; font-weight: 900; line-height: 0.95; color: #8ef0b2; text-shadow: 0 3px 0 rgba(0,0,0,0.45); }
+#intent-chip {
+  display: inline-block; margin-top: 4px; background: #7a1f14; border: 2px solid #ffb37f;
+  border-radius: 8px; padding: 5px 12px; font-size: 19px; font-weight: 900; color: #ffe9b8;
+}
+#intent-chip .intent-sub { display: block; font-size: 12px; font-weight: 700; color: #ffd0a8; letter-spacing: 0.4px; }
+#rival-hand { margin-top: 8px; display: flex; gap: 5px; justify-content: flex-end; }
+.card-back {
+  width: 44px; height: 62px; border-radius: 6px; border: 2px solid #d8b25c;
+  background: repeating-linear-gradient(45deg, #173f5c 0 6px, #1d4e70 6px 12px);
+  display: flex; align-items: center; justify-content: center; color: #ffd97a; font-size: 20px; font-weight: 900;
+}
+
+/* ---------- deck zone: the tilting platform ---------- */
+#deck-zone { position: absolute; top: 272px; left: 0; right: 0; height: 238px; z-index: 3; }
+#deck-platform {
+  position: absolute; left: 90px; right: 90px; top: 16px; height: 196px;
+  background: linear-gradient(180deg, #6e4a26, #59391c 55%, #472d14);
+  border: 3px solid #2e1c0a; border-radius: 14px;
+  display: flex; gap: 10px; padding: 12px 16px;
+  transform-origin: 50% 85%; transition: transform 0.5s ease;
+  box-shadow: 0 14px 28px rgba(0,0,0,0.5);
+}
+#deck-platform::before {
+  content: ""; position: absolute; inset: 0; border-radius: 12px;
+  background: repeating-linear-gradient(90deg, rgba(0,0,0,0.16) 0 3px, transparent 3px 64px);
+  pointer-events: none;
+}
+.deck-lane { flex: 1; position: relative; border: 2px dashed rgba(255, 233, 184, 0.5); border-radius: 10px; padding: 8px; }
+.deck-lane.targetable { border-color: #8ef0b2; background: rgba(46, 160, 90, 0.22); cursor: pointer; }
+.deck-lane-title { font-size: 15px; font-weight: 900; letter-spacing: 1.6px; color: #ffe9b8; text-align: center; }
+.deck-cards { display: flex; gap: 8px; justify-content: center; margin-top: 6px; min-height: 118px; }
+#deck-mast { width: 14px; background: linear-gradient(90deg, #3a2410, #5a3c1c, #3a2410); border-radius: 6px; }
+#water {
+  position: absolute; left: 70px; right: 70px; bottom: 0; height: 30px;
+  background: linear-gradient(180deg, rgba(64, 170, 220, 0.55), rgba(16, 90, 140, 0.85));
+  border-top: 3px solid rgba(190, 235, 255, 0.9); border-radius: 6px 6px 0 0;
+  transition: height 0.5s ease; z-index: 4; pointer-events: none;
+}
+#waterline-label { font-size: 12px; font-weight: 900; letter-spacing: 2px; color: #dff4ff; text-align: center; padding-top: 2px; }
+#combo-banner {
+  position: absolute; left: 50%; top: 6px; transform: translateX(-50%) scale(0.9);
+  background: linear-gradient(180deg, #8a5a12, #6e4408); border: 3px solid #ffd97a; border-radius: 12px;
+  padding: 8px 22px; font-size: 24px; font-weight: 900; color: #fff3cf; letter-spacing: 1px;
+  opacity: 0; transition: opacity 0.2s ease, transform 0.2s ease; z-index: 8; pointer-events: none; text-align: center;
+}
+#combo-banner.show { opacity: 1; transform: translateX(-50%) scale(1); }
+#combo-banner .combo-text { display: block; font-size: 14px; font-weight: 700; color: #ffe9b8; letter-spacing: 0.3px; }
+#event-toast {
+  position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%);
+  font-size: 17px; font-weight: 800; color: #dff4ff; text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+  opacity: 0; transition: opacity 0.25s ease; z-index: 8; pointer-events: none;
+}
+#event-toast.show { opacity: 1; }
+
+/* ---------- cards ---------- */
+.card {
+  position: relative; width: 150px; height: 198px; border-radius: 12px; flex: none;
+  background: linear-gradient(180deg, #fdf6e0, #f3e3b3); color: #22303a;
+  border: 3px solid #8a6a2a; box-shadow: 0 6px 14px rgba(0,0,0,0.45);
+  padding: 8px 9px; display: flex; flex-direction: column;
+}
+.card.gilded { border-color: #d4a017; background: linear-gradient(180deg, #fff8d6, #f7df8e); box-shadow: 0 6px 16px rgba(212,160,23,0.45); }
+.card.playable { cursor: pointer; }
+.card.playable:hover { transform: translateY(-10px); }
+.card.selected { outline: 4px solid #8ef0b2; transform: translateY(-14px); }
+.card.unplayable { filter: saturate(0.55) brightness(0.82); }
+.card-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.card-cost { font-size: 15px; font-weight: 900; color: #7a4d00; background: #ffe9a8; border: 2px solid #b98a1e; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; }
+.card-value { font-size: 40px; font-weight: 900; line-height: 0.9; color: #8a1f14; }
+.card-suit { display: flex; justify-content: center; margin: 2px 0; }
+.card-suit svg { width: 52px; height: 52px; }
+.card-name { font-size: 15.5px; font-weight: 900; text-align: center; line-height: 1.05; }
+.card-type { font-size: 12px; font-weight: 800; letter-spacing: 1.4px; text-align: center; color: #6b5320; margin: 2px 0; }
+.card-text { font-size: 12px; line-height: 1.25; text-align: center; color: #3d4a54; flex: 1; }
+.card-weight { display: flex; gap: 3px; justify-content: center; align-items: center; }
+.weight-pip { width: 13px; height: 13px; border-radius: 50%; background: #44586a; border: 2px solid #22303a; }
+.weight-label { font-size: 10.5px; font-weight: 800; letter-spacing: 1px; color: #44586a; margin-right: 2px; }
+.card.mini { width: 76px; height: 108px; padding: 5px 6px; border-width: 2px; }
+.card.mini .card-value { font-size: 26px; }
+.card.mini .card-cost { width: 21px; height: 21px; font-size: 12px; }
+.card.mini .card-suit svg { width: 30px; height: 30px; }
+.card.mini .card-name { font-size: 10px; }
+.card.mini .card-type, .card.mini .card-text { display: none; }
+.card.mini .weight-pip { width: 9px; height: 9px; }
+.card.soaked { filter: grayscale(0.7) brightness(0.75) hue-rotate(160deg); }
+.soaked-tag {
+  position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%) rotate(-12deg);
+  background: rgba(10, 60, 100, 0.9); color: #bfe9ff; font-size: 13px; font-weight: 900;
+  letter-spacing: 1.5px; padding: 2px 8px; border-radius: 5px; border: 2px solid #7fd4ff;
+}
+.card.bound { box-shadow: 0 0 0 3px #b7a6e8, 0 6px 14px rgba(0,0,0,0.45); }
+
+/* ---------- player zone ---------- */
+#player-zone {
+  position: absolute; top: 512px; left: 0; right: 0; height: 182px;
+  display: flex; justify-content: space-between; padding: 0 18px; z-index: 5;
+}
+#player-left { width: 210px; }
+#rigging-pips { display: flex; gap: 4px; margin-top: 3px; }
+.rig-pip { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #b98a1e; background: #2a3f50; }
+.rig-pip.on { background: #ffd97a; }
+#piles { margin-top: 8px; font-size: 14px; font-weight: 700; color: #bfe3f2; line-height: 1.5; }
+#hand { display: flex; gap: 8px; align-items: flex-end; justify-content: center; flex: 1; padding-bottom: 14px; }
+#hand .card { transition: transform 0.15s ease; }
+#player-right { width: 300px; text-align: right; }
+#tide-chip {
+  display: inline-block; background: rgba(8, 44, 70, 0.85); border: 2px solid #2a6a8f;
+  border-radius: 8px; padding: 5px 10px; font-size: 14px; font-weight: 800; color: #bfe3f2; max-width: 300px;
+}
+#tide-chip .tide-text { display: block; font-size: 11.5px; font-weight: 600; color: #9fd0e8; }
+#mode-box { margin-top: 8px; min-height: 40px; }
+.mode-btn {
+  font-size: 15px; font-weight: 900; padding: 7px 12px; margin-left: 6px; border-radius: 8px;
+  border: 2px solid #8ef0b2; background: #14532d; color: #dfffe9; cursor: pointer;
+}
+.mode-btn:disabled { opacity: 0.4; cursor: default; }
+#end-turn {
+  margin-top: 6px; font-size: 20px; font-weight: 900; letter-spacing: 1px;
+  padding: 10px 26px; border-radius: 10px; border: 3px solid #ffd97a;
+  background: linear-gradient(180deg, #8a5a12, #6e4408); color: #fff3cf; cursor: pointer;
+}
+#end-turn:disabled { opacity: 0.45; cursor: default; }
+#log-line { margin-top: 7px; font-size: 13.5px; font-style: italic; color: #cfe8f4; min-height: 18px; }
+#inventory-strip {
+  position: absolute; bottom: 5px; left: 0; right: 0; text-align: center;
+  font-size: 15px; font-weight: 900; letter-spacing: 2.5px; color: #8fc6e2; z-index: 5;
+}
+#mute-btn {
+  position: absolute; top: 58px; right: 18px; z-index: 9; font-size: 12px; font-weight: 800;
+  padding: 4px 9px; border-radius: 6px; border: 2px solid #2a6a8f; background: rgba(6,32,50,0.8); color: #bfe3f2; cursor: pointer;
+}
+
+/* ---------- overlays: title, draft, win, loss ---------- */
+#overlay { position: absolute; inset: 0; z-index: 10; display: none; }
+#overlay.show { display: block; }
+.overlay-panel {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: rgba(3, 16, 28, 0.93); text-align: center; padding: 24px;
+}
+.game-title { font-size: 92px; font-weight: 900; letter-spacing: 6px; color: #ffe9b8; text-shadow: 0 4px 0 #5a3c00, 0 8px 22px rgba(0,0,0,0.6); }
+.game-subtitle { font-size: 21px; font-weight: 700; color: #bfe3f2; margin-top: 2px; }
+.map-wrap { margin: 14px 0 6px; }
+.big-btn {
+  margin-top: 14px; font-size: 24px; font-weight: 900; letter-spacing: 1.5px; padding: 12px 38px;
+  border-radius: 12px; border: 3px solid #ffd97a; background: linear-gradient(180deg, #8a5a12, #6e4408);
+  color: #fff3cf; cursor: pointer;
+}
+.howto { font-size: 15px; color: #cfe8f4; line-height: 1.55; max-width: 860px; margin-top: 10px; }
+.howto b { color: #ffe9b8; }
+.win-banner { font-size: 64px; font-weight: 900; letter-spacing: 3px; color: #8ef0b2; text-shadow: 0 4px 0 #14532d, 0 8px 20px rgba(0,0,0,0.55); }
+.loss-banner { font-size: 64px; font-weight: 900; letter-spacing: 3px; color: #ff8a7a; text-shadow: 0 4px 0 #5c1408, 0 8px 20px rgba(0,0,0,0.55); }
+.draft-row { display: flex; gap: 18px; margin-top: 16px; }
+.draft-row .card { cursor: pointer; }
+.draft-row .card:hover { transform: translateY(-12px) scale(1.04); }
+.score-box { margin-top: 14px; font-size: 19px; line-height: 1.7; color: #dff4ff; }
+.score-box b { color: #ffe9b8; font-size: 23px; }
+.progress-line { font-size: 18px; font-weight: 800; color: #bfe3f2; letter-spacing: 1px; margin-top: 6px; }
+.combo-chip {
+  margin-top: 10px; background: linear-gradient(180deg, #8a5a12, #6e4408); border: 3px solid #ffd97a;
+  border-radius: 12px; padding: 7px 20px; font-size: 21px; font-weight: 900; color: #fff3cf; letter-spacing: 1px;
+}
+.combo-chip .combo-text { display: block; font-size: 13px; font-weight: 700; color: #ffe9b8; }
+.tide-line { font-size: 15px; font-weight: 700; color: #9fd0e8; margin-top: 8px; }
+.tide-line b { color: #ffe9b8; }
